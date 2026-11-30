@@ -8,48 +8,36 @@ jobs:
     runs-on: windows-latest
 
     steps:
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
 
-      - name: Create Directories
+      - name: Create directories
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path offline
-          New-Item -ItemType Directory -Force -Path offline\node
-          New-Item -ItemType Directory -Force -Path offline\playwright-mcp
-          New-Item -ItemType Directory -Force -Path offline\browsers
-          New-Item -ItemType Directory -Force -Path offline\extensions
+          mkdir offline
+          mkdir offline\playwright-mcp
 
-      - name: Download Node.js Portable
-        shell: pwsh
-        run: |
-          Invoke-WebRequest `
-            -Uri "https://nodejs.org/dist/v22.18.0/node-v22.18.0-win-x64.zip" `
-            -OutFile "offline\node\node.zip"
-
-      - name: Initialize Playwright MCP Project
+      - name: Install MCP
         shell: pwsh
         run: |
           Set-Location offline\playwright-mcp
-
           npm init -y
-
           npm install @playwright/mcp
 
-      - name: Install Chromium Browser
+      - name: Install Chromium
         shell: pwsh
         run: |
           Set-Location offline\playwright-mcp
-
           npx playwright install chromium
 
-      - name: Copy Playwright Browser Cache
+      - name: Create zip
         shell: pwsh
         run: |
-          Copy-Item `
-            "$env:USERPROFILE\AppData\Local\ms-playwright" `
-            "offline\browsers" `
-      
+          Compress-Archive -Path offline -DestinationPath playwright-mcp-offline.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-mcp-offline
+          path: playwright-mcp-offline.zip
