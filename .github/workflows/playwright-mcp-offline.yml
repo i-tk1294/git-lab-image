@@ -12,7 +12,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
 
       - name: Create Directories
         shell: pwsh
@@ -22,7 +22,6 @@ jobs:
           New-Item -ItemType Directory -Force -Path offline\playwright-mcp
           New-Item -ItemType Directory -Force -Path offline\browsers
           New-Item -ItemType Directory -Force -Path offline\extensions
-          New-Item -ItemType Directory -Force -Path offline\config
 
       - name: Download Node.js Portable
         shell: pwsh
@@ -31,20 +30,18 @@ jobs:
             -Uri "https://nodejs.org/dist/v22.18.0/node-v22.18.0-win-x64.zip" `
             -OutFile "offline\node\node.zip"
 
-      - name: Install Playwright MCP
+      - name: Initialize Playwright MCP Project
         shell: pwsh
         run: |
-
           Set-Location offline\playwright-mcp
 
           npm init -y
 
           npm install @playwright/mcp
 
-      - name: Download Chromium Browser
+      - name: Install Chromium Browser
         shell: pwsh
         run: |
-
           Set-Location offline\playwright-mcp
 
           npx playwright install chromium
@@ -52,49 +49,7 @@ jobs:
       - name: Copy Playwright Browser Cache
         shell: pwsh
         run: |
-
           Copy-Item `
             "$env:USERPROFILE\AppData\Local\ms-playwright" `
             "offline\browsers" `
-            -Recurse `
-            -Force
-
-      - name: Download Continue VSIX
-        shell: pwsh
-        continue-on-error: true
-        run: |
-
-          Invoke-WebRequest `
-            -Uri "https://open-vsx.org/api/Continue/continue/latest/file/Continue.continue.vsix" `
-            -OutFile "offline\extensions\continue.vsix"
-
-      - name: Create MCP Config
-        shell: pwsh
-        run: |
-
-          @'
-{
-  "mcpServers": {
-    "playwright": {
-      "command": "C:\\tools\\node\\node.exe",
-      "args": [
-        "C:\\tools\\playwright-mcp\\node_modules\\@playwright\\mcp\\cli.js"
-      ]
-    }
-  }
-}
-'@ | Set-Content offline\config\mcp.json
-
-      - name: Compress Package
-        shell: pwsh
-        run: |
-
-          Compress-Archive `
-            -Path offline\* `
-            -DestinationPath playwright-mcp-offline.zip
-
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-mcp-offline
-          path: playwright-mcp-offline.zip
+      
