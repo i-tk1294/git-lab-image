@@ -41,3 +41,13 @@ jobs:
         with:
           name: playwright-mcp-offline
           path: playwright-mcp-offline.zip
+
+      - name: Create extensions directory
+        shell: pwsh
+        run: |
+          mkdir offline\extensions
+
+      - name: Download Cline VSIX
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://open-vsx.org/api/saoudrizwan/Cline/latest/file/saoudrizwan.Cline.vsix" -OutFile "offline\extensions\cline.vsix"
